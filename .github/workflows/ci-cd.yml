@@ -2,9 +2,9 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, complex-lab-render-deploy ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, complex-lab-render-deploy ]
 
 jobs:
   build-and-test:
@@ -50,7 +50,7 @@ jobs:
     name: Build Docker Image & Trigger Deploy
     needs: build-and-test
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/complex-lab-render-deploy')
 
     steps:
       - name: Checkout repository
