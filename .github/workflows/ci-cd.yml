@@ -1,0 +1,66 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    name: Build & Test with PostgreSQL
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: mpf_labs
+          POSTGRES_USER: mpf_user
+          POSTGRES_PASSWORD: mpf_pass
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U mpf_user -d mpf_labs"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'maven'
+
+      - name: Run Maven build and tests
+        env:
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/mpf_labs
+          SPRING_DATASOURCE_USERNAME: mpf_user
+          SPRING_DATASOURCE_PASSWORD: mpf_pass
+          APP_MAIL_ADMIN: admin@example.com
+          RESEND_API_KEY: re_test_dummy_key
+        run: mvn clean verify -B
+
+  docker-build-and-deploy:
+    name: Build Docker Image & Trigger Deploy
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t mpf-labs:${{ github.sha }} .
+
+      - name: Trigger Render Deploy Hook
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        if: env.RENDER_DEPLOY_HOOK_URL != ''
+        run: curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"

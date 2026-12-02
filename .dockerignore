@@ -1,0 +1,11 @@
+.git
+.github
+.gitignore
+.env
+.env.*
+.idea
+.vscode
+**/target
+*.log
+*.md
+data/
