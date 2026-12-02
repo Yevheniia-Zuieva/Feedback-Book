@@ -46,5 +46,12 @@
             <version>1.18.30</version>
             <scope>provided</scope>
         </dependency>
+        <!-- Драйвер PostgreSQL для підключення до хмарної БД -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>42.7.4</version>
+            <scope>runtime</scope>
+        </dependency>
     </dependencies>
 </project>

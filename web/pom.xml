@@ -89,6 +89,20 @@
             <version>3.3.4</version>
             <scope>test</scope>
         </dependency>
+        <!-- Spring Boot Actuator (health-check та метрики для Render) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+            <version>3.3.4</version>
+        </dependency>
+
+        <!-- Драйвер PostgreSQL для підключення до хмарної БД -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>42.7.4</version>
+            <scope>runtime</scope>
+        </dependency>
     </dependencies>
 
     <build>
