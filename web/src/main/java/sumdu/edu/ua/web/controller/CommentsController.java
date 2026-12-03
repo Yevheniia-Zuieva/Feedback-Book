@@ -45,10 +45,10 @@ public class CommentsController {
     @PostMapping
     public String addComment(
             @RequestParam("bookId") long bookId,
-            @RequestParam("content") String content,
+            @RequestParam("text") String text,
             Principal principal) {
         long userId = userService.findByEmailOrThrow(principal.getName()).getId();
-        commentService.addComment(bookId, userId, content);
+        commentService.addComment(bookId, userId, text);
         return "redirect:/comments?bookId=" + bookId;
     }
 
